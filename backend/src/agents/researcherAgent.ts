@@ -1,34 +1,47 @@
-import { tavilyClient } from '../services/tavilyClient';
+import { aggregateContent } from '../services/contentAggregator';
+import { NormalizedContentItem } from '../connectors/types';
 import { getNvidiaClient } from '../services/nvidiaClient';
+
+const TOP_K = 10; // Use the best N items from the aggregator for LLM context
+
+/** Capitalizes the source label for display in the context block. */
+function formatSourceLabel(source: NormalizedContentItem['source']): string {
+  const labels: Record<NormalizedContentItem['source'], string> = {
+    wikipedia:       '[Wikipedia]',
+    arxiv:           '[arXiv]',
+    openalex:        '[OpenAlex]',
+    reddit:          '[Reddit]',
+    tavily:          '[Tavily]',
+  };
+  return labels[source] ?? `[${source}]`;
+}
 
 export async function runResearcherAgent(topic: string): Promise<{
   topic: string;
   findings: Array<{ point: string; sourceUrl: string }>;
   rawSources: Array<{ title: string; url: string }>;
 }> {
-  // Step (a) — Search the web
-  let searchResults;
+  // Step (a) — Gather cross-source content via the aggregator
+  let items: NormalizedContentItem[];
   try {
-    searchResults = await tavilyClient.search(topic, {
-      maxResults: 5,
-      searchDepth: 'advanced',
-    });
+    const allItems = await aggregateContent(topic);
+    items = allItems.slice(0, TOP_K); // Already ranked by relevanceScore descending
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
-    throw new Error(`Researcher Agent — Tavily search failed: ${msg}`);
+    throw new Error(`Researcher Agent — content aggregation failed: ${msg}`);
   }
 
   // Step (b) — Guard: no results
-  if (!searchResults.results || searchResults.results.length === 0) {
+  if (!items || items.length === 0) {
     throw new Error(
-      'No search results found for this topic. Try a different or more specific topic.'
+      'No content found for this topic. Try a different or more specific topic.'
     );
   }
 
-  // Build plain-text context block from results
-  const contextBlock = searchResults.results
-    .map((r, i) =>
-      `[${i + 1}] Title: ${r.title}\nURL: ${r.url}\nSnippet: ${r.content}`
+  // Build plain-text context block from top-K items
+  const contextBlock = items
+    .map((item, i) =>
+      `[${i + 1}] ${formatSourceLabel(item.source)} ${item.title}\nURL: ${item.url}\nSnippet: ${item.snippet}`
     )
     .join('\n\n');
 
@@ -67,10 +80,10 @@ export async function runResearcherAgent(topic: string): Promise<{
     throw new Error(`Researcher Agent — LLM summarization failed: ${msg}`);
   }
 
-  // Step (e) — Return structured result
+  // Step (e) — Return structured result (same shape as before)
   return {
     topic,
     findings,
-    rawSources: searchResults.results.map((r) => ({ title: r.title, url: r.url })),
+    rawSources: items.map((item) => ({ title: item.title, url: item.url })),
   };
 }
