@@ -1,0 +1,78 @@
+import axios from 'axios';
+import type { ResearchResult, HistoryItem } from './types';
+
+const BASE = 'http://localhost:5000/api/agents';
+
+export async function submitResearch(topic: string): Promise<ResearchResult> {
+  const response = await axios.post<ResearchResult>(
+    `${BASE}/research`,
+    { topic },
+    { timeout: 240000 }
+  );
+  return response.data;
+}
+
+export function streamResearch(
+  topic: string,
+  onProgress: (step: string) => void,
+  onComplete: (result: ResearchResult) => void,
+  onError: (message: string) => void
+): () => void {
+  const url = `${BASE}/research-stream?topic=${encodeURIComponent(topic)}`;
+  const es = new EventSource(url);
+  let intentionallyClosed = false;
+
+  es.addEventListener('progress', (e: MessageEvent) => {
+    try {
+      const parsed = JSON.parse(e.data);
+      onProgress(parsed.step);
+    } catch {
+      // ignore malformed events
+    }
+  });
+
+  es.addEventListener('complete', (e: MessageEvent) => {
+    intentionallyClosed = true;
+    es.close();
+    try {
+      const parsed = JSON.parse(e.data);
+      onComplete(parsed);
+    } catch {
+      onError('Failed to parse completion data');
+    }
+  });
+
+  es.addEventListener('error', (e: MessageEvent) => {
+    intentionallyClosed = true;
+    es.close();
+    try {
+      const parsed = JSON.parse(e.data);
+      onError(parsed.message);
+    } catch {
+      onError('Unknown error from server');
+    }
+  });
+
+  // Connection-level failure — only fires if no named event already handled it
+  es.onerror = () => {
+    if (!intentionallyClosed) {
+      onError('Connection to server lost');
+      es.close();
+    }
+  };
+
+  return () => {
+    intentionallyClosed = true;
+    es.close();
+  };
+}
+
+export async function fetchHistory(): Promise<HistoryItem[]> {
+  const response = await axios.get<HistoryItem[]>(`${BASE}/history`);
+  return response.data;
+}
+
+export async function fetchReportById(id: number): Promise<ResearchResult> {
+  const response = await axios.get<ResearchResult>(`${BASE}/history/${id}`);
+  return response.data;
+}
