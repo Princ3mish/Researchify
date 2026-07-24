@@ -73,12 +73,17 @@ You MUST produce the paper in EXACTLY this structure and order — do not skip, 
 11. **## References** — List every unique source URL provided, formatted exactly as:
     [1] Title excerpt. Retrieved from URL
     Use the full list provided in the input — do not invent or omit any.
+    - Only include a URL in the References section if it was explicitly provided to you in the findings or sources data. Do NOT invent, guess, or add any URL that was not given to you.
+    - If the same URL appears multiple times in the provided data, list it only ONCE in the References section.
+    - Ensure any inline citation (Source: ...) in the Findings section uses the same reference number that matches that URL's single entry in the References list.
+    - Number the References list sequentially starting from [1], with no gaps and no duplicate numbers.
 
 CRITICAL RULES:
 - Return ONLY the Markdown paper itself — no preamble, no "Here is the report:", no trailing commentary.
 - Do not wrap the output in a code block.
 - Keep all section headings exactly as specified (H1 for title, H2 for all section headings, numbered 1–7 where specified).
-- The metadata line must contain the literal text "[current date]" exactly — it will be replaced programmatically.`,
+- The metadata line must contain the literal text "[current date]" exactly — it will be replaced programmatically.
+- NEVER fabricate a URL. Every URL in the References section MUST come verbatim from the REFERENCES list provided in the user message. Do not paraphrase, shorten, or modify any URL.`,
         },
         {
           role: 'user',
