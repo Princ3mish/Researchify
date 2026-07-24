@@ -2,6 +2,40 @@ import { useState, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { streamResearch, fetchHistory, fetchReportById } from './api';
 import type { ResearchResult, HistoryItem } from './types';
+import type { Components } from 'react-markdown';
+
+// Custom renderers for ReactMarkdown — ensures links are clickable,
+// open in new tab, and are visually styled. Also locks list text to left.
+const markdownComponents: Components = {
+  a: ({ href, children }) => (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{
+        color: '#2563eb',
+        textDecoration: 'underline',
+        cursor: 'pointer',
+      }}
+      onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = '#1d4ed8')}
+      onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = '#2563eb')}
+    >
+      {children}
+    </a>
+  ),
+  ul: ({ children }) => (
+    <ul style={{ paddingLeft: 24, margin: '8px 0', textAlign: 'left' }}>{children}</ul>
+  ),
+  ol: ({ children }) => (
+    <ol style={{ paddingLeft: 24, margin: '8px 0', textAlign: 'left' }}>{children}</ol>
+  ),
+  li: ({ children }) => (
+    <li style={{ marginBottom: 6, textAlign: 'left' }}>{children}</li>
+  ),
+  p: ({ children }) => (
+    <p style={{ margin: '8px 0', textAlign: 'left' }}>{children}</p>
+  ),
+};
 
 const TOPIC_MAX = 300;
 
@@ -225,16 +259,16 @@ function App() {
             </button>
           </div>
 
-          <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Trends</h2>
-          <ul style={{ paddingLeft: 20, marginBottom: 24 }}>
-            {result.trends.map((t, i) => <li key={i} style={{ marginBottom: 6 }}>{t}</li>)}
+          <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8, textAlign: 'left' }}>Trends</h2>
+          <ul style={{ paddingLeft: 24, marginBottom: 24, textAlign: 'left' }}>
+            {result.trends.map((t, i) => <li key={i} style={{ marginBottom: 6, textAlign: 'left' }}>{t}</li>)}
           </ul>
 
           {result.contradictions.length > 0 && (
             <>
-              <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Contradictions</h2>
-              <ul style={{ paddingLeft: 20, marginBottom: 24 }}>
-                {result.contradictions.map((c, i) => <li key={i} style={{ marginBottom: 6 }}>{c}</li>)}
+              <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8, textAlign: 'left' }}>Contradictions</h2>
+              <ul style={{ paddingLeft: 24, marginBottom: 24, textAlign: 'left' }}>
+                {result.contradictions.map((c, i) => <li key={i} style={{ marginBottom: 6, textAlign: 'left' }}>{c}</li>)}
               </ul>
             </>
           )}
@@ -247,16 +281,30 @@ function App() {
               borderRadius: 8,
               marginBottom: 24,
               lineHeight: 1.7,
+              // Explicit overrides — prevent global --text (#6b6375 faded gray) from
+              // washing out report text, ensure text is selectable, and lock alignment.
+              color: '#1a1a1a',
+              userSelect: 'text',
+              textAlign: 'left',
+              position: 'relative',
+              zIndex: 0,
             }}
           >
-            <ReactMarkdown>{result.report}</ReactMarkdown>
+            <ReactMarkdown components={markdownComponents}>{result.report}</ReactMarkdown>
           </div>
 
-          <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Sources</h2>
-          <ul style={{ paddingLeft: 20 }}>
+          <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8, textAlign: 'left' }}>Sources</h2>
+          <ul style={{ paddingLeft: 24, textAlign: 'left' }}>
             {result.sources.map((s, i) => (
-              <li key={i} style={{ marginBottom: 6 }}>
-                <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: '#3b82f6' }}>
+              <li key={i} style={{ marginBottom: 6, textAlign: 'left' }}>
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: '#2563eb', textDecoration: 'underline', cursor: 'pointer' }}
+                  onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = '#1d4ed8')}
+                  onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = '#2563eb')}
+                >
                   {s.title}
                 </a>
               </li>
