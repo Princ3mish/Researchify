@@ -151,6 +151,7 @@ export default function InteractiveResearch() {
 
     const logEntry: LogEntry = { question: currentQuestion, answer: effectiveAnswer };
     setConversationLog((prev) => [...prev, logEntry]);
+    setCurrentQuestion(null); // hide the active question card immediately — it's now in the log
     setAnswer('');
 
     try {
@@ -158,12 +159,13 @@ export default function InteractiveResearch() {
       if (data.status === 'waiting_for_input' && data.question) {
         setCurrentQuestion(data.question);
       } else if (data.status === 'complete') {
-        setCurrentQuestion(null);
         const res = (data as unknown as { result: ResearchResult }).result ?? data.result;
         setFinalResult(res ?? null);
       }
     } catch (err: unknown) {
+      // Rollback: remove the optimistic log entry and restore the question + answer
       setConversationLog((prev) => prev.slice(0, -1));
+      setCurrentQuestion(logEntry.question);
       setAnswer(effectiveAnswer);
       const msg = err instanceof Error ? err.message : String(err);
       setError(`Failed to submit answer: ${msg}`);
@@ -171,6 +173,7 @@ export default function InteractiveResearch() {
       setLoading(false);
     }
   };
+
 
   // ── Retry the last attempted action ──────────────────────────────────────
   const handleRetry = () => {
