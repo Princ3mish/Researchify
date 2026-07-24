@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { ResearchResult, HistoryItem } from './types';
+import type { ResearchResult, HistoryItem, InteractiveStartResponse } from './types';
 
 const BASE = 'http://localhost:5000/api/agents';
 
@@ -74,5 +74,28 @@ export async function fetchHistory(): Promise<HistoryItem[]> {
 
 export async function fetchReportById(id: number): Promise<ResearchResult> {
   const response = await axios.get<ResearchResult>(`${BASE}/history/${id}`);
+  return response.data;
+}
+
+export async function startInteractiveResearch(
+  topic: string
+): Promise<InteractiveStartResponse> {
+  const response = await axios.post<InteractiveStartResponse>(
+    `${BASE}/interactive/start`,
+    { topic },
+    { timeout: 100000 }
+  );
+  return response.data;
+}
+
+export async function submitInteractiveAnswer(
+  threadId: string,
+  answer: string
+): Promise<InteractiveStartResponse> {
+  const response = await axios.post<InteractiveStartResponse>(
+    `${BASE}/interactive/${threadId}/answer`,
+    { answer },
+    { timeout: 100000 }
+  );
   return response.data;
 }
