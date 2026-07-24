@@ -12,3 +12,16 @@ export interface HistoryItem {
   topic: string;
   created_at: string;
 }
+
+export interface InteractiveQuestion {
+  askedBy: string;
+  question: string;
+  context: string;
+}
+
+export interface InteractiveStartResponse {
+  threadId: string;
+  status: 'waiting_for_input' | 'complete';
+  question?: InteractiveQuestion;
+  result?: ResearchResult;
+}
