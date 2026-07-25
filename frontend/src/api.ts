@@ -1,8 +1,10 @@
 import axios from 'axios';
 import type { ResearchResult, HistoryItem, InteractiveStartResponse, TrendingStory } from './types';
 
-const BASE = 'http://localhost:5000/api/agents';
-const NEWS_BASE = 'http://localhost:5000/api/news';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+const BASE = `${API_BASE_URL}/api/agents`;
+const NEWS_BASE = `${API_BASE_URL}/api/news`;
+
 
 
 export async function submitResearch(topic: string): Promise<ResearchResult> {
