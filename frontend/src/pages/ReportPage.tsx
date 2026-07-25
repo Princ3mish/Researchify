@@ -132,8 +132,6 @@ export default function ReportPage() {
         logging: false,
       });
 
-      const imgData = canvas.toDataURL('image/png');
-
       // A4 dimensions in mm
       const A4_WIDTH_MM = 210;
       const A4_HEIGHT_MM = 297;
