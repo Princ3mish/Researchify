@@ -15,29 +15,42 @@ function sanitizeFilename(topic: string): string {
 }
 
 const markdownComponents: Components = {
+  h1: ({ children }) => (
+    <h1 style={{ fontSize: 32, fontWeight: 800, color: 'var(--color-text-primary)', marginTop: 24, marginBottom: 16, letterSpacing: '-0.8px' }}>
+      {children}
+    </h1>
+  ),
+  h2: ({ children }) => (
+    <h2 style={{ fontSize: 24, fontWeight: 800, color: 'var(--color-text-primary)', marginTop: 24, marginBottom: 12, letterSpacing: '-0.5px' }}>
+      {children}
+    </h2>
+  ),
+  h3: ({ children }) => (
+    <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--color-text-primary)', marginTop: 20, marginBottom: 10 }}>
+      {children}
+    </h3>
+  ),
   a: ({ href, children }) => (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      style={{ color: '#2563eb', textDecoration: 'underline', cursor: 'pointer' }}
-      onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = '#1d4ed8')}
-      onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = '#2563eb')}
+      style={{ color: 'var(--color-accent)', textDecoration: 'underline', fontWeight: 600, cursor: 'pointer' }}
     >
       {children}
     </a>
   ),
   ul: ({ children }) => (
-    <ul style={{ paddingLeft: 24, margin: '8px 0', textAlign: 'left' }}>{children}</ul>
+    <ul style={{ paddingLeft: 24, margin: '12px 0', textAlign: 'left' }}>{children}</ul>
   ),
   ol: ({ children }) => (
-    <ol style={{ paddingLeft: 24, margin: '8px 0', textAlign: 'left' }}>{children}</ol>
+    <ol style={{ paddingLeft: 24, margin: '12px 0', textAlign: 'left' }}>{children}</ol>
   ),
   li: ({ children }) => (
-    <li style={{ marginBottom: 6, textAlign: 'left' }}>{children}</li>
+    <li style={{ marginBottom: 8, textAlign: 'left', color: 'var(--color-text-primary)' }}>{children}</li>
   ),
   p: ({ children }) => (
-    <p style={{ margin: '8px 0', textAlign: 'left' }}>{children}</p>
+    <p style={{ margin: '12px 0', textAlign: 'left', color: 'var(--color-text-primary)', lineHeight: 1.7 }}>{children}</p>
   ),
 };
 
@@ -57,9 +70,7 @@ export default function ReportPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // If we already have an inline result (fallback from SessionPage), skip fetch
     if (locationState?.inlineResult) return;
-    // If reportId is _inline but no state, something is wrong
     if (!reportId || reportId === '_inline') {
       setError('Report not found.');
       setLoading(false);
@@ -84,7 +95,7 @@ export default function ReportPage() {
         setError(`Failed to load report: ${msg}`);
         setLoading(false);
       });
-  }, [reportId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [reportId]);
 
   const handleDownload = () => {
     if (!result) return;
@@ -101,8 +112,8 @@ export default function ReportPage() {
 
   if (loading) {
     return (
-      <div style={{ maxWidth: 900, margin: '60px auto', padding: '0 24px', textAlign: 'center' }}>
-        <p style={{ fontSize: 16, color: '#374151', fontStyle: 'italic' }}>
+      <div style={{ maxWidth: 1000, margin: '60px auto', padding: '0 32px', textAlign: 'center' }}>
+        <p style={{ fontSize: 16, color: 'var(--color-text-secondary)', fontStyle: 'italic' }}>
           ⏳ Loading report…
         </p>
       </div>
@@ -111,18 +122,11 @@ export default function ReportPage() {
 
   if (error || !result) {
     return (
-      <div style={{ maxWidth: 600, margin: '80px auto', padding: '0 24px', textAlign: 'center' }}>
-        <p style={{ fontSize: 16, color: '#c53030', marginBottom: 20 }}>
+      <div className="minimal-card" style={{ maxWidth: 600, margin: '80px auto', textAlign: 'center' }}>
+        <p style={{ fontSize: 16, color: '#c53030', marginBottom: 20, fontWeight: 600 }}>
           {error ?? 'Report not found.'}
         </p>
-        <Link
-          to="/"
-          style={{
-            display: 'inline-block', padding: '10px 24px', fontSize: 15, fontWeight: 600,
-            background: 'linear-gradient(135deg,#7c3aed,#5b21b6)', color: '#fff',
-            borderRadius: 8, textDecoration: 'none',
-          }}
-        >
+        <Link to="/" className="comic-button">
           ← Back to Home
         </Link>
       </div>
@@ -131,92 +135,84 @@ export default function ReportPage() {
 
   return (
     <div style={{ maxWidth: 1400, margin: '0 auto', padding: '0 32px' }}>
-      {/* Topic heading */}
-      <h2 style={{ fontSize: 24, fontWeight: 800, color: '#1a1a1a', marginBottom: 24, letterSpacing: '-0.3px' }}>
-        {result.topic}
-      </h2>
+      {/* Header with Title and Download */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28, gap: 20 }}>
+        <div>
+          <span className="minimal-badge" style={{ marginBottom: 10 }}>Research Report</span>
+          <h2 style={{ fontSize: 32, fontWeight: 800, color: 'var(--color-text-primary)', margin: 0, letterSpacing: '-0.8px' }}>
+            {result.topic}
+          </h2>
+        </div>
 
-      {/* Download button */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 20 }}>
         <button
           id="download-report-btn"
           onClick={handleDownload}
-          style={{
-            padding: '8px 20px', fontSize: 14, fontWeight: 600,
-            background: '#10b981', color: '#fff',
-            border: 'none', borderRadius: 6, cursor: 'pointer',
-          }}
+          className="comic-button"
+          style={{ padding: '10px 22px', fontSize: 14 }}
         >
           ⬇ Download Report (.md)
         </button>
       </div>
 
-      {/* Trends */}
-      <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8, textAlign: 'left', color: '#1a1a1a' }}>
-        Trends
-      </h2>
-      <ul style={{ paddingLeft: 24, marginBottom: 24, textAlign: 'left' }}>
-        {result.trends.map((t, i) => (
-          <li key={i} style={{ marginBottom: 6, textAlign: 'left', color: '#1a1a1a' }}>{t}</li>
-        ))}
-      </ul>
-
-      {/* Contradictions */}
-      {result.contradictions.length > 0 && (
-        <>
-          <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8, textAlign: 'left', color: '#1a1a1a' }}>
-            Contradictions
-          </h2>
-          <ul style={{ paddingLeft: 24, marginBottom: 24, textAlign: 'left' }}>
-            {result.contradictions.map((c, i) => (
-              <li key={i} style={{ marginBottom: 6, textAlign: 'left', color: '#1a1a1a' }}>{c}</li>
+      {/* Grid for Trends and Contradictions */}
+      <div style={{ display: 'grid', gridTemplateColumns: result.contradictions.length > 0 ? '1fr 1fr' : '1fr', gap: 20, marginBottom: 28 }}>
+        {/* Trends */}
+        <div className="minimal-card">
+          <h3 style={{ fontSize: 14, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--color-text-secondary)', marginTop: 0, marginBottom: 14 }}>
+            📊 Key Trends
+          </h3>
+          <ul style={{ paddingLeft: 20, margin: 0 }}>
+            {result.trends.map((t, i) => (
+              <li key={i} style={{ marginBottom: 8, color: 'var(--color-text-primary)', fontSize: 14, lineHeight: 1.5 }}>{t}</li>
             ))}
           </ul>
-        </>
-      )}
+        </div>
 
-      {/* Report (markdown) */}
-      <div style={{
-        padding: '20px 24px', background: '#f8fafc',
-        border: '1px solid #e2e8f0', borderRadius: 8,
-        marginBottom: 24, lineHeight: 1.7,
-        color: '#1a1a1a', userSelect: 'text', textAlign: 'left',
-      }}>
+        {/* Contradictions */}
+        {result.contradictions.length > 0 && (
+          <div className="minimal-card">
+            <h3 style={{ fontSize: 14, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--color-text-secondary)', marginTop: 0, marginBottom: 14 }}>
+              ⚠️ Contradictions & Nuances
+            </h3>
+            <ul style={{ paddingLeft: 20, margin: 0 }}>
+              {result.contradictions.map((c, i) => (
+                <li key={i} style={{ marginBottom: 8, color: 'var(--color-text-primary)', fontSize: 14, lineHeight: 1.5 }}>{c}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+
+      {/* Main Report Body */}
+      <div className="minimal-card" style={{ padding: '32px 40px', marginBottom: 28, userSelect: 'text' }}>
         <ReactMarkdown components={markdownComponents}>{result.report}</ReactMarkdown>
       </div>
 
       {/* Sources */}
-      <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8, textAlign: 'left', color: '#1a1a1a' }}>
-        Sources
-      </h2>
-      <ul style={{ paddingLeft: 24, textAlign: 'left' }}>
-        {result.sources.map((s, i) => (
-          <li key={i} style={{ marginBottom: 6, textAlign: 'left' }}>
-            <a
-              href={s.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: '#2563eb', textDecoration: 'underline', cursor: 'pointer' }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = '#1d4ed8')}
-              onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = '#2563eb')}
-            >
-              {s.title}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div className="minimal-card" style={{ marginBottom: 36 }}>
+        <h3 style={{ fontSize: 14, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--color-text-secondary)', marginTop: 0, marginBottom: 14 }}>
+          🔗 References & Sources
+        </h3>
+        <ul style={{ paddingLeft: 20, margin: 0 }}>
+          {result.sources.map((s, i) => (
+            <li key={i} style={{ marginBottom: 8 }}>
+              <a
+                href={s.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'var(--color-accent)', textDecoration: 'underline', fontWeight: 600, fontSize: 14 }}
+              >
+                {s.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {/* Back link */}
-      <div style={{ marginTop: 32 }}>
-        <Link
-          to="/"
-          style={{
-            display: 'inline-block', padding: '10px 24px', fontSize: 14, fontWeight: 600,
-            background: 'transparent', color: '#7c3aed',
-            border: '2px solid #7c3aed', borderRadius: 6, textDecoration: 'none',
-          }}
-        >
-          ← Start a New Research
+      <div>
+        <Link to="/" style={{ color: 'var(--color-text-secondary)', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
+          ← Start a New Research Run
         </Link>
       </div>
     </div>

@@ -22,22 +22,15 @@ export default function TrendingFeed() {
   }, []);
 
   return (
-    <div style={{
-      padding: '16px 20px',
-      background: '#ffffff',
-      border: '1px solid #cbd5e1',
-      borderRadius: 10,
-      boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
-      textAlign: 'left',
-    }}>
+    <div className="minimal-card" style={{ padding: '20px' }}>
       <h3 style={{
-        fontSize: 14,
-        fontWeight: 700,
-        color: '#334155',
-        letterSpacing: '0.04em',
+        fontSize: 12,
+        fontWeight: 800,
+        color: 'var(--color-text-secondary)',
+        letterSpacing: '0.08em',
         textTransform: 'uppercase',
         marginTop: 0,
-        marginBottom: 14,
+        marginBottom: 16,
         display: 'flex',
         alignItems: 'center',
         gap: 6,
@@ -46,19 +39,19 @@ export default function TrendingFeed() {
       </h3>
 
       {loading && (
-        <p style={{ fontSize: 13, color: '#64748b', fontStyle: 'italic', margin: 0 }}>
+        <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>
           ⏳ Loading trending stories…
         </p>
       )}
 
       {error && (
-        <p style={{ fontSize: 12, color: '#94a3b8', fontStyle: 'italic', margin: 0 }}>
+        <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>
           {error}
         </p>
       )}
 
       {!loading && !error && stories.length === 0 && (
-        <p style={{ fontSize: 13, color: '#64748b', margin: 0 }}>
+        <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: 0 }}>
           No trending stories found.
         </p>
       )}
@@ -71,7 +64,7 @@ export default function TrendingFeed() {
               style={{
                 marginBottom: 12,
                 paddingBottom: 10,
-                borderBottom: '1px solid #f1f5f9',
+                borderBottom: '1px solid var(--color-border)',
               }}
             >
               <a
@@ -81,21 +74,21 @@ export default function TrendingFeed() {
                 style={{
                   display: 'block',
                   fontSize: 13,
-                  fontWeight: 600,
-                  color: '#1e293b',
+                  fontWeight: 700,
+                  color: 'var(--color-text-primary)',
                   textDecoration: 'none',
                   lineHeight: 1.4,
-                  marginBottom: 5,
-                  transition: 'color 0.15s',
+                  marginBottom: 6,
+                  transition: 'color 0.15s ease',
                 }}
-                onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = '#7c3aed')}
-                onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = '#1e293b')}
+                onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = 'var(--color-accent)')}
+                onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = 'var(--color-text-primary)')}
               >
                 {story.title}
               </a>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 11, color: '#64748b' }}>
-                <span style={{ fontWeight: 600, color: '#ea580c' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 11, color: 'var(--color-text-secondary)' }}>
+                <span style={{ fontWeight: 800, color: 'var(--color-accent)' }}>
                   ▲ {story.score}
                 </span>
                 <span>
@@ -106,9 +99,10 @@ export default function TrendingFeed() {
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
-                    color: '#64748b',
+                    color: 'var(--color-text-secondary)',
                     textDecoration: 'underline',
                     marginLeft: 'auto',
+                    fontWeight: 600,
                   }}
                 >
                   discussion ↗

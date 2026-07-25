@@ -27,109 +27,81 @@ export default function HistoryPage() {
 
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 32px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28 }}>
-        <h1 style={{ fontSize: 26, fontWeight: 800, color: '#1a1a1a', margin: 0 }}>
-          📋 Research History
-        </h1>
-        <Link
-          to="/"
-          style={{
-            fontSize: 14, fontWeight: 600, color: '#7c3aed',
-            textDecoration: 'none', borderBottom: '2px solid #7c3aed',
-            paddingBottom: 1,
-          }}
-        >
-          ← New Research
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 32 }}>
+        <div>
+          <span className="minimal-badge" style={{ marginBottom: 8 }}>Archive</span>
+          <h1 style={{ fontSize: 32, fontWeight: 800, color: 'var(--color-text-primary)', margin: 0, letterSpacing: '-0.8px' }}>
+            📋 Research History
+          </h1>
+        </div>
+        <Link to="/" className="comic-button" style={{ padding: '8px 20px', fontSize: 14 }}>
+          + New Research
         </Link>
       </div>
 
       {loading && (
-        <p style={{ fontSize: 15, color: '#374151', fontStyle: 'italic' }}>
+        <p style={{ fontSize: 15, color: 'var(--color-text-secondary)', fontStyle: 'italic' }}>
           ⏳ Loading history…
         </p>
       )}
 
       {error && (
         <div style={{
-          padding: '12px 16px', background: '#fff5f5', border: '1px solid #fc8181',
-          borderRadius: 6, color: '#c53030', marginBottom: 16,
+          padding: '14px 18px', background: '#fff5f5', border: '1.5px solid #fc8181',
+          borderRadius: 'var(--radius-md)', color: '#c53030', marginBottom: 20,
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         }}>
-          <span style={{ fontSize: 14, fontWeight: 500 }}>{error}</span>
-          <button
-            onClick={load}
-            style={{
-              padding: '5px 14px', fontSize: 13, fontWeight: 600,
-              background: '#c53030', color: '#fff',
-              border: 'none', borderRadius: 4, cursor: 'pointer',
-            }}
-          >
+          <span style={{ fontSize: 14, fontWeight: 600 }}>{error}</span>
+          <button onClick={load} className="comic-button" style={{ padding: '6px 16px', fontSize: 13 }}>
             Retry
           </button>
         </div>
       )}
 
       {!loading && !error && history.length === 0 && (
-        <div style={{ textAlign: 'center', padding: '60px 0' }}>
-          <p style={{ fontSize: 16, color: '#94a3b8', marginBottom: 20 }}>
-            No research reports yet.
+        <div className="minimal-card" style={{ textAlign: 'center', padding: '60px 24px' }}>
+          <p style={{ fontSize: 16, color: 'var(--color-text-secondary)', marginBottom: 24, fontWeight: 500 }}>
+            No research reports recorded yet.
           </p>
-          <Link
-            to="/"
-            style={{
-              display: 'inline-block', padding: '10px 24px', fontSize: 15, fontWeight: 600,
-              background: 'linear-gradient(135deg,#7c3aed,#5b21b6)', color: '#fff',
-              borderRadius: 8, textDecoration: 'none',
-            }}
-          >
+          <Link to="/" className="comic-button">
             Start Your First Research
           </Link>
         </div>
       )}
 
       {!loading && history.length > 0 && (
-        <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 16 }}>
           {history.map((item) => (
-            <li
+            <div
               key={item.id}
               id={`history-item-${item.id}`}
               onClick={() => navigate(`/report/${item.id}`)}
+              className="minimal-card"
               style={{
-                padding: '16px 20px',
-                marginBottom: 10,
-                background: '#ffffff',
-                border: '1px solid #e2e8f0',
-                borderRadius: 8,
                 cursor: 'pointer',
                 display: 'flex',
+                flexDirection: 'column',
                 justifyContent: 'space-between',
-                alignItems: 'center',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                transition: 'all 0.15s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#f5f3ff';
-                e.currentTarget.style.borderColor = '#c4b5fd';
-                e.currentTarget.style.boxShadow = '0 4px 12px rgba(124,58,237,0.12)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = '#ffffff';
-                e.currentTarget.style.borderColor = '#e2e8f0';
-                e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.04)';
+                gap: 16,
               }}
             >
-              <div style={{ minWidth: 0 }}>
-                <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: '#111827', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '520px' }}>
+              <div>
+                <p style={{ margin: 0, fontWeight: 800, fontSize: 16, color: 'var(--color-text-primary)', lineHeight: 1.4 }}>
                   {item.topic}
                 </p>
-                <p style={{ margin: '4px 0 0', fontSize: 12, color: '#64748b' }}>
-                  {new Date(item.created_at).toLocaleString()}
-                </p>
               </div>
-              <span style={{ color: '#7c3aed', fontSize: 18, flexShrink: 0, marginLeft: 16 }}>→</span>
-            </li>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--color-border)', paddingTop: 12 }}>
+                <span style={{ fontSize: 12, color: 'var(--color-text-secondary)', fontWeight: 500 }}>
+                  {new Date(item.created_at).toLocaleDateString()}
+                </span>
+                <span style={{ color: 'var(--color-accent)', fontWeight: 800, fontSize: 14 }}>
+                  View Report →
+                </span>
+              </div>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );
