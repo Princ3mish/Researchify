@@ -4,7 +4,6 @@ import type { InteractiveQuestion, ResearchResult } from '../types';
 import { submitInteractiveAnswer } from '../api';
 import AgentThinking from '../components/AgentThinking';
 
-
 interface LogEntry {
   question: InteractiveQuestion;
   answer: string;
@@ -18,26 +17,6 @@ const AGENT_LABELS: Record<string, string> = {
   researcher: '🔍 Researcher',
   analyst: '📊 Analyst',
   writer: '✍️ Writer',
-};
-
-const agentBadge = (askedBy: string): React.CSSProperties => ({
-  display: 'inline-block',
-  padding: '3px 10px',
-  borderRadius: 99,
-  fontSize: 12,
-  fontWeight: 700,
-  marginBottom: 8,
-  background: askedBy === 'researcher' ? '#1e40af' : '#6d28d9',
-  color: '#ffffff',
-});
-
-const card: React.CSSProperties = {
-  padding: '16px 20px',
-  background: '#ffffff',
-  border: '1px solid #cbd5e1',
-  borderRadius: 8,
-  marginBottom: 16,
-  textAlign: 'left',
 };
 
 export default function SessionPage() {
@@ -65,26 +44,14 @@ export default function SessionPage() {
     return () => clearInterval(interval);
   }, [loading]);
 
-  const thinkingMessage =
-    elapsedSeconds > 60
-      ? `This is taking longer than usual (${elapsedSeconds}s) — still waiting...`
-      : `Agent is thinking... (${elapsedSeconds}s)`;
-
   // Guard: if navigated here directly without state, show fallback
   if (!state) {
     return (
-      <div style={{ maxWidth: 600, margin: '80px auto', padding: '0 24px', textAlign: 'center' }}>
-        <p style={{ fontSize: 18, color: '#374151', marginBottom: 20 }}>
+      <div className="minimal-card" style={{ maxWidth: 600, margin: '60px auto', textAlign: 'center' }}>
+        <p style={{ fontSize: 18, color: 'var(--color-text-primary)', marginBottom: 24, fontWeight: 600 }}>
           Session not found — please start a new research from the home page.
         </p>
-        <Link
-          to="/"
-          style={{
-            display: 'inline-block', padding: '10px 24px', fontSize: 15, fontWeight: 600,
-            background: 'linear-gradient(135deg,#7c3aed,#5b21b6)', color: '#fff',
-            borderRadius: 8, textDecoration: 'none',
-          }}
-        >
+        <Link to="/" className="comic-button">
           ← Back to Home
         </Link>
       </div>
@@ -101,7 +68,7 @@ export default function SessionPage() {
 
     const logEntry: LogEntry = { question: currentQuestion, answer: effectiveAnswer };
     setConversationLog((prev) => [...prev, logEntry]);
-    setCurrentQuestion(null); // hide active question — it's now in the log
+    setCurrentQuestion(null);
     setAnswer('');
 
     try {
@@ -113,12 +80,10 @@ export default function SessionPage() {
         if (res?.id) {
           navigate(`/report/${res.id}`);
         } else {
-          // Fallback: navigate with inline result in state
           navigate(`/report/_inline`, { state: { inlineResult: res } });
         }
       }
     } catch (err: unknown) {
-      // Rollback
       setConversationLog((prev) => prev.slice(0, -1));
       setCurrentQuestion(logEntry.question);
       setAnswer(effectiveAnswer);
@@ -136,16 +101,13 @@ export default function SessionPage() {
   };
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '0 32px' }}>
+    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 32px' }}>
       {/* Topic banner */}
-      <div style={{
-        padding: '14px 20px', background: '#f5f3ff', border: '1px solid #ddd6fe',
-        borderRadius: 8, marginBottom: 24,
-      }}>
-        <p style={{ margin: 0, fontSize: 13, color: '#6d28d9', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 4 }}>
-          Researching
+      <div className="minimal-card" style={{ padding: '16px 20px', marginBottom: 28 }}>
+        <p style={{ margin: 0, fontSize: 11, color: 'var(--color-text-secondary)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>
+          Researching Topic
         </p>
-        <p style={{ margin: 0, fontSize: 16, color: '#1a1a1a', fontWeight: 600 }}>
+        <p style={{ margin: 0, fontSize: 18, color: 'var(--color-text-primary)', fontWeight: 800 }}>
           {state.topic}
         </p>
       </div>
@@ -153,31 +115,24 @@ export default function SessionPage() {
       {/* Error banner */}
       {error && (
         <div style={{
-          padding: '12px 16px', background: '#fff5f5', border: '1px solid #fc8181',
-          borderRadius: 6, color: '#c53030', display: 'flex',
+          padding: '14px 18px', background: '#fff5f5', border: '1.5px solid #fc8181',
+          borderRadius: 'var(--radius-md)', color: '#c53030', display: 'flex',
           justifyContent: 'space-between', alignItems: 'center',
-          marginBottom: 16, gap: 12,
+          marginBottom: 20, gap: 12,
         }}>
-          <span style={{ fontWeight: 500, fontSize: 14 }}>{error}</span>
+          <span style={{ fontWeight: 600, fontSize: 14 }}>{error}</span>
           <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
             {lastAttemptedAction && (
-              <button
-                onClick={handleRetry}
-                style={{
-                  padding: '4px 12px', fontSize: 13, fontWeight: 600,
-                  background: '#c53030', color: '#fff',
-                  border: 'none', borderRadius: 4, cursor: 'pointer',
-                }}
-              >
+              <button onClick={handleRetry} className="comic-button" style={{ padding: '6px 16px', fontSize: 13 }}>
                 Retry
               </button>
             )}
             <button
               onClick={() => setError(null)}
               style={{
-                padding: '4px 12px', fontSize: 13, fontWeight: 600,
+                padding: '6px 14px', fontSize: 13, fontWeight: 600,
                 background: 'transparent', color: '#c53030',
-                border: '1px solid #fc8181', borderRadius: 4, cursor: 'pointer',
+                border: '1px solid #fc8181', borderRadius: 6, cursor: 'pointer',
               }}
             >
               Dismiss
@@ -188,30 +143,30 @@ export default function SessionPage() {
 
       {/* Conversation log */}
       {conversationLog.length > 0 && (
-        <div style={{ marginBottom: 24 }}>
-          <h3 style={{ fontSize: 15, fontWeight: 700, color: '#374151', marginBottom: 12 }}>
-            Conversation so far
+        <div style={{ marginBottom: 28 }}>
+          <h3 style={{ fontSize: 14, fontWeight: 800, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 14 }}>
+            Conversation Log
           </h3>
           {conversationLog.map((entry, i) => (
-            <div key={i} style={{ marginBottom: 16 }}>
-              <div style={{ ...card, borderLeft: '3px solid #7c3aed' }}>
-                <span style={agentBadge(entry.question.askedBy)}>
+            <div key={i} style={{ marginBottom: 20 }}>
+              <div className="minimal-card" style={{ borderLeft: '4px solid var(--color-text-primary)', marginBottom: 12 }}>
+                <span className="minimal-badge" style={{ marginBottom: 10 }}>
                   {AGENT_LABELS[entry.question.askedBy] ?? entry.question.askedBy}
                 </span>
-                <p style={{ margin: 0, fontSize: 14, color: '#1a1a1a', whiteSpace: 'pre-wrap' }}>
+                <p style={{ margin: 0, fontSize: 15, color: 'var(--color-text-primary)', fontWeight: 500, whiteSpace: 'pre-wrap' }}>
                   {entry.question.question}
                 </p>
                 {entry.question.context && (
-                  <p style={{ margin: '6px 0 0', fontSize: 12, color: '#374151', fontStyle: 'italic' }}>
+                  <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--color-text-secondary)', fontStyle: 'italic' }}>
                     {entry.question.context}
                   </p>
                 )}
               </div>
-              <div style={{ ...card, background: '#f0fdf4', border: '1px solid #bbf7d0', borderLeft: '3px solid #16a34a', marginTop: -8 }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#166534', display: 'block', marginBottom: 4 }}>
-                  👤 You
+              <div className="minimal-card" style={{ background: '#f4f4f5', borderLeft: '4px solid #16a34a' }}>
+                <span style={{ fontSize: 11, fontWeight: 800, color: '#166534', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  👤 Your Answer
                 </span>
-                <p style={{ margin: 0, fontSize: 14, color: '#1a1a1a' }}>{entry.answer}</p>
+                <p style={{ margin: 0, fontSize: 15, color: 'var(--color-text-primary)' }}>{entry.answer}</p>
               </div>
             </div>
           ))}
@@ -220,16 +175,16 @@ export default function SessionPage() {
 
       {/* Current question */}
       {currentQuestion && (
-        <div>
-          <div style={{ ...card, borderLeft: '3px solid #7c3aed', marginBottom: 12 }}>
-            <span style={agentBadge(currentQuestion.askedBy)}>
+        <div className="minimal-card" style={{ padding: 28 }}>
+          <div style={{ marginBottom: 20 }}>
+            <span className="minimal-badge" style={{ marginBottom: 12 }}>
               {AGENT_LABELS[currentQuestion.askedBy] ?? currentQuestion.askedBy} is asking…
             </span>
-            <p style={{ margin: 0, fontSize: 15, color: '#1a1a1a', fontWeight: 500, whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
+            <p style={{ margin: 0, fontSize: 17, color: 'var(--color-text-primary)', fontWeight: 700, whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
               {currentQuestion.question}
             </p>
             {currentQuestion.context && (
-              <p style={{ margin: '8px 0 0', fontSize: 13, color: '#374151', fontStyle: 'italic' }}>
+              <p style={{ margin: '10px 0 0', fontSize: 14, color: 'var(--color-text-secondary)', fontStyle: 'italic' }}>
                 {currentQuestion.context}
               </p>
             )}
@@ -247,24 +202,26 @@ export default function SessionPage() {
             }}
             placeholder="Type your answer… (Enter to submit, Shift+Enter for new line)"
             disabled={loading}
-            rows={3}
+            rows={4}
             style={{
               width: '100%', boxSizing: 'border-box',
-              padding: '10px 14px', fontSize: 14,
-              border: '1px solid #ccc', borderRadius: 6,
-              fontFamily: 'sans-serif', resize: 'vertical', marginBottom: 10,
+              padding: '14px 18px', fontSize: 15,
+              fontWeight: 500,
+              color: 'var(--color-text-primary)',
+              background: '#ffffff',
+              border: '1.5px solid var(--color-border)',
+              borderRadius: 'var(--radius-md)',
+              fontFamily: 'var(--font-family)',
+              resize: 'vertical',
+              marginBottom: 16,
+              outline: 'none',
             }}
           />
           <button
             id="submit-answer-btn"
             onClick={() => handleAnswer()}
             disabled={loading || !answer.trim()}
-            style={{
-              padding: '10px 28px', fontSize: 15, fontWeight: 600,
-              background: loading || !answer.trim() ? '#a0aec0' : 'linear-gradient(135deg,#7c3aed,#5b21b6)',
-              color: '#fff', border: 'none', borderRadius: 6,
-              cursor: loading || !answer.trim() ? 'not-allowed' : 'pointer',
-            }}
+            className="comic-button"
           >
             {loading ? 'Agent is thinking…' : 'Submit Answer'}
           </button>

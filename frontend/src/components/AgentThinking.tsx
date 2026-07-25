@@ -14,23 +14,14 @@ export default function AgentThinking({ answeredCount, elapsedSeconds }: AgentTh
   const isSlow = elapsedSeconds > 60;
 
   return (
-    <div style={{
-      padding: '20px 24px',
-      background: '#ffffff',
-      border: '1px solid #e2e8f0',
-      borderRadius: 12,
-      marginTop: 16,
-      marginBottom: 16,
-      boxShadow: '0 4px 12px rgba(124, 58, 237, 0.08)',
-      textAlign: 'left',
-    }}>
+    <div className="minimal-card" style={{ marginTop: 16, marginBottom: 16 }}>
       {/* Top row with pulse circle, agent message, and 3 bouncing dots */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
         <div className="agent-pulse-circle" style={{ flexShrink: 0 }} />
 
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-            <span style={{ fontSize: 15, fontWeight: 700, color: '#1e1b4b' }}>
+            <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--color-text-primary)' }}>
               {agentMessage}
             </span>
             <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
@@ -43,8 +34,8 @@ export default function AgentThinking({ answeredCount, elapsedSeconds }: AgentTh
           <p style={{
             margin: 0,
             fontSize: 13,
-            fontWeight: isSlow ? 600 : 400,
-            color: isSlow ? '#b45309' : '#64748b',
+            fontWeight: isSlow ? 700 : 500,
+            color: isSlow ? '#b45309' : 'var(--color-text-secondary)',
           }}>
             {isSlow
               ? `This is taking longer than usual (${elapsedSeconds}s) — still waiting...`
