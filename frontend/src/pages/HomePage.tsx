@@ -4,9 +4,9 @@ import type { HistoryItem } from '../types';
 import { startInteractiveResearch, fetchHistory } from '../api';
 
 import AgentThinking from '../components/AgentThinking';
+import TrendingFeed from '../components/TrendingFeed';
 
 const TOPIC_MAX = 300;
-
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -31,11 +31,6 @@ export default function HomePage() {
     const interval = setInterval(() => setElapsedSeconds((s) => s + 1), 1000);
     return () => clearInterval(interval);
   }, [loading]);
-
-  const thinkingMessage =
-    elapsedSeconds > 60
-      ? `This is taking longer than usual (${elapsedSeconds}s) — still waiting...`
-      : `Agent is thinking... (${elapsedSeconds}s)`;
 
   const handleStart = async () => {
     const trimmed = topic.trim();
@@ -65,16 +60,14 @@ export default function HomePage() {
   };
 
   return (
-    <div style={{ display: 'flex', gap: 0, alignItems: 'flex-start', maxWidth: 1200, margin: '0 auto', padding: '0 24px' }}>
+    <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', maxWidth: 1240, margin: '0 auto', padding: '0 24px' }}>
 
       {/* ── History sidebar (LEFT) ────────────────────────────────────────── */}
       {history.length > 0 && (
         <aside style={{
-          width: 240, flexShrink: 0,
+          width: 220, flexShrink: 0,
           borderRight: '1px solid #e2e8f0',
-          paddingRight: 20,
-          paddingTop: 0,
-          marginRight: 28,
+          paddingRight: 18,
         }}>
           <h3 style={{ fontSize: 13, fontWeight: 700, color: '#475569', letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: 0, marginBottom: 12 }}>
             📋 History
@@ -107,11 +100,11 @@ export default function HomePage() {
         </aside>
       )}
 
-      {/* ── Main content ─────────────────────────────────────────────────── */}
+      {/* ── Main content (CENTER) ────────────────────────────────────────── */}
       <div style={{ flex: 1, minWidth: 0 }}>
         {/* Hero */}
-        <div style={{ marginBottom: 32 }}>
-          <h1 style={{ fontSize: 32, fontWeight: 800, color: '#1a1a1a', marginBottom: 8, letterSpacing: '-0.5px' }}>
+        <div style={{ marginBottom: 28 }}>
+          <h1 style={{ fontSize: 30, fontWeight: 800, color: '#1a1a1a', marginBottom: 8, letterSpacing: '-0.5px' }}>
             Agentic Research System
           </h1>
           <p style={{ fontSize: 15, color: '#64748b', marginBottom: 0 }}>
@@ -153,7 +146,7 @@ export default function HomePage() {
               placeholder="Enter a research topic…"
               disabled={loading}
               style={{
-                flex: 1, padding: '12px 16px', fontSize: 16,
+                flex: 1, padding: '12px 16px', fontSize: 15,
                 border: `1px solid ${topic.length > TOPIC_MAX ? '#fc8181' : '#cbd5e1'}`,
                 borderRadius: 8, outline: 'none',
                 boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
@@ -164,7 +157,7 @@ export default function HomePage() {
               onClick={handleStart}
               disabled={loading || !topic.trim()}
               style={{
-                padding: '12px 28px', fontSize: 15, fontWeight: 700,
+                padding: '12px 24px', fontSize: 15, fontWeight: 700,
                 background: loading || !topic.trim() ? '#a0aec0' : 'linear-gradient(135deg,#7c3aed,#5b21b6)',
                 color: '#fff', border: 'none', borderRadius: 8,
                 cursor: loading || !topic.trim() ? 'not-allowed' : 'pointer',
@@ -187,7 +180,7 @@ export default function HomePage() {
 
         {/* Quick-start suggestions */}
         {!loading && !topic && (
-          <div style={{ marginTop: 32 }}>
+          <div style={{ marginTop: 28 }}>
             <p style={{ fontSize: 13, color: '#94a3b8', marginBottom: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
               Try a topic:
             </p>
@@ -226,6 +219,13 @@ export default function HomePage() {
           </div>
         )}
       </div>
+
+      {/* ── Trending Feed sidebar (RIGHT) ─────────────────────────────────── */}
+      <aside style={{ width: 310, flexShrink: 0 }}>
+        <TrendingFeed />
+      </aside>
+
     </div>
   );
 }
+

@@ -1,7 +1,9 @@
 import axios from 'axios';
-import type { ResearchResult, HistoryItem, InteractiveStartResponse } from './types';
+import type { ResearchResult, HistoryItem, InteractiveStartResponse, TrendingStory } from './types';
 
 const BASE = 'http://localhost:5000/api/agents';
+const NEWS_BASE = 'http://localhost:5000/api/news';
+
 
 export async function submitResearch(topic: string): Promise<ResearchResult> {
   const response = await axios.post<ResearchResult>(
@@ -99,3 +101,9 @@ export async function submitInteractiveAnswer(
   );
   return response.data;
 }
+
+export async function fetchTrendingStories(): Promise<TrendingStory[]> {
+  const response = await axios.get<TrendingStory[]>(`${NEWS_BASE}/trending`);
+  return response.data;
+}
+

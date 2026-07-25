@@ -25,3 +25,13 @@ export interface InteractiveStartResponse {
   question?: InteractiveQuestion;
   result?: ResearchResult;
 }
+
+export interface TrendingStory {
+  id: number;
+  title: string;
+  url: string;
+  score: number;
+  commentCount: number;
+  hnDiscussionUrl: string;
+}
+
