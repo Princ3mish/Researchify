@@ -32,9 +32,9 @@ function TopNav() {
       boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
     }}>
       <div style={{
-        maxWidth: 1200,
+        maxWidth: 1600,
         margin: '0 auto',
-        padding: '0 24px',
+        padding: '0 32px',
         height: 56,
         display: 'flex',
         alignItems: 'center',

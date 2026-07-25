@@ -60,14 +60,14 @@ export default function HomePage() {
   };
 
   return (
-    <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', maxWidth: 1240, margin: '0 auto', padding: '0 24px' }}>
+    <div style={{ display: 'flex', gap: 28, alignItems: 'flex-start', maxWidth: 1600, margin: '0 auto', padding: '0 32px' }}>
 
       {/* ── History sidebar (LEFT) ────────────────────────────────────────── */}
       {history.length > 0 && (
         <aside style={{
-          width: 220, flexShrink: 0,
+          width: 250, flexShrink: 0,
           borderRight: '1px solid #e2e8f0',
-          paddingRight: 18,
+          paddingRight: 20,
         }}>
           <h3 style={{ fontSize: 13, fontWeight: 700, color: '#475569', letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: 0, marginBottom: 12 }}>
             📋 History
@@ -221,7 +221,7 @@ export default function HomePage() {
       </div>
 
       {/* ── Trending Feed sidebar (RIGHT) ─────────────────────────────────── */}
-      <aside style={{ width: 310, flexShrink: 0 }}>
+      <aside style={{ width: 340, flexShrink: 0 }}>
         <TrendingFeed />
       </aside>
 

@@ -26,7 +26,7 @@ export default function HistoryPage() {
   useEffect(() => { load(); }, [load]);
 
   return (
-    <div style={{ maxWidth: 800, margin: '0 auto', padding: '0 24px' }}>
+    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 32px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28 }}>
         <h1 style={{ fontSize: 26, fontWeight: 800, color: '#1a1a1a', margin: 0 }}>
           📋 Research History

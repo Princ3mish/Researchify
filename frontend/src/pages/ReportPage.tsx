@@ -130,7 +130,7 @@ export default function ReportPage() {
   }
 
   return (
-    <div style={{ maxWidth: 900, margin: '0 auto', padding: '0 24px' }}>
+    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '0 32px' }}>
       {/* Topic heading */}
       <h2 style={{ fontSize: 24, fontWeight: 800, color: '#1a1a1a', marginBottom: 24, letterSpacing: '-0.3px' }}>
         {result.topic}

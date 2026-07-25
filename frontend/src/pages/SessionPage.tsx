@@ -136,7 +136,7 @@ export default function SessionPage() {
   };
 
   return (
-    <div style={{ maxWidth: 900, margin: '0 auto', padding: '0 24px' }}>
+    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '0 32px' }}>
       {/* Topic banner */}
       <div style={{
         padding: '14px 20px', background: '#f5f3ff', border: '1px solid #ddd6fe',
