@@ -5,6 +5,7 @@ import agentRoutes from './routes/agentRoutes';
 import streamRoutes from './routes/streamRoutes';
 import historyRoutes from './routes/historyRoutes';
 import interactiveResearchRoutes from './routes/interactiveResearchRoutes';
+import newsRoutes from './routes/newsRoutes';
 
 dotenv.config();
 
@@ -24,6 +25,8 @@ app.use('/api/agents', agentRoutes);
 app.use('/api/agents', streamRoutes);
 app.use('/api/agents', historyRoutes);
 app.use('/api/agents', interactiveResearchRoutes);
+app.use('/api/news', newsRoutes);
+
 
 // 404 handler — must come after all routes
 app.use((_req: Request, res: Response) => {

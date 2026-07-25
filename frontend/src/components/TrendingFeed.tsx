@@ -1,0 +1,123 @@
+import { useState, useEffect } from 'react';
+import type { TrendingStory } from '../types';
+import { fetchTrendingStories } from '../api';
+
+export default function TrendingFeed() {
+  const [stories, setStories] = useState<TrendingStory[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchTrendingStories()
+      .then((data) => {
+        setStories(data);
+        setLoading(false);
+      })
+      .catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.warn('Failed to fetch trending stories:', msg);
+        setError('Unable to load trending topics right now.');
+        setLoading(false);
+      });
+  }, []);
+
+  return (
+    <div style={{
+      padding: '16px 20px',
+      background: '#ffffff',
+      border: '1px solid #cbd5e1',
+      borderRadius: 10,
+      boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
+      textAlign: 'left',
+    }}>
+      <h3 style={{
+        fontSize: 14,
+        fontWeight: 700,
+        color: '#334155',
+        letterSpacing: '0.04em',
+        textTransform: 'uppercase',
+        marginTop: 0,
+        marginBottom: 14,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 6,
+      }}>
+        🔥 Trending on Hacker News
+      </h3>
+
+      {loading && (
+        <p style={{ fontSize: 13, color: '#64748b', fontStyle: 'italic', margin: 0 }}>
+          ⏳ Loading trending stories…
+        </p>
+      )}
+
+      {error && (
+        <p style={{ fontSize: 12, color: '#94a3b8', fontStyle: 'italic', margin: 0 }}>
+          {error}
+        </p>
+      )}
+
+      {!loading && !error && stories.length === 0 && (
+        <p style={{ fontSize: 13, color: '#64748b', margin: 0 }}>
+          No trending stories found.
+        </p>
+      )}
+
+      {!loading && !error && stories.length > 0 && (
+        <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+          {stories.map((story) => (
+            <li
+              key={story.id}
+              style={{
+                marginBottom: 12,
+                paddingBottom: 10,
+                borderBottom: '1px solid #f1f5f9',
+              }}
+            >
+              <a
+                href={story.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'block',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: '#1e293b',
+                  textDecoration: 'none',
+                  lineHeight: 1.4,
+                  marginBottom: 5,
+                  transition: 'color 0.15s',
+                }}
+                onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = '#7c3aed')}
+                onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = '#1e293b')}
+              >
+                {story.title}
+              </a>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 11, color: '#64748b' }}>
+                <span style={{ fontWeight: 600, color: '#ea580c' }}>
+                  ▲ {story.score}
+                </span>
+                <span>
+                  💬 {story.commentCount}
+                </span>
+                <a
+                  href={story.hnDiscussionUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    color: '#64748b',
+                    textDecoration: 'underline',
+                    marginLeft: 'auto',
+                  }}
+                >
+                  discussion ↗
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
