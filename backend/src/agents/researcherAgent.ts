@@ -2,7 +2,7 @@ import { aggregateContent } from '../services/contentAggregator';
 import { NormalizedContentItem } from '../connectors/types';
 import { getNvidiaClient } from '../services/nvidiaClient';
 
-const TOP_K = 10; // Use the best N items from the aggregator for LLM context
+const TOP_K = 18; // Use the best N items from the aggregator for LLM context
 
 /** Capitalizes the source label for display in the context block. */
 function formatSourceLabel(source: NormalizedContentItem['source']): string {
@@ -59,14 +59,15 @@ export async function runResearcherAgent(topic: string): Promise<{
         {
           role: 'user',
           content:
-            `From the search results below, extract the 5-7 most important factual findings.\n` +
+            `From the search results below, extract the 10-14 most important factual findings.\n` +
+            `Ensure good topical diversity — cover different aspects and angles of the subject, not just the most prominent single angle.\n` +
             `Return ONLY valid JSON in this exact format, with no extra text:\n` +
             `{ "findings": [ { "point": "<finding>", "sourceUrl": "<url>" } ] }\n\n` +
             `Search results:\n${contextBlock}`,
         },
       ],
       temperature: 0.3,
-      max_tokens: 1500,
+      max_tokens: 2500,
       stream: false,
     });
 
