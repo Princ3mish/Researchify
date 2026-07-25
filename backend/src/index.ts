@@ -13,7 +13,13 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware
-app.use(cors({ origin: true }));
+app.use(cors({
+  origin: [
+    'https://researchify-zeta.vercel.app',
+    'http://localhost:5173',
+    'http://localhost:5174',
+  ],
+}));
 app.use(express.json());
 
 // Routes
